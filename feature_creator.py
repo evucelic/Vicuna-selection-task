@@ -1,5 +1,14 @@
 import numpy as np
 import pandas as pd
+import pickle
+
+hmm_model = None
+with open("hmm_model.pkl", "rb") as f:
+    hmm_model = pickle.load(f)
+
+garc_model = None
+with open("garch_model.pkl", "rb") as f:
+    garch_model = pickle.load(f)
 
 
 # klasa koja radi isto što je rađeno u jupyter notebooku za kreiranje feature-a
@@ -125,6 +134,28 @@ class FeatureCreator:
         
         return obv
     
+    def _add_hmm_state_feature(
+        self,
+        features: pd.DataFrame,
+        hmm_model
+    ) -> pd.DataFrame:
+        returns = features[[f"r_t_{lag}" for lag in self.return_lags]].values
+        hidden_states = hmm_model.predict(returns)
+        features["hmm_state"] = hidden_states
+        
+        return features
+
+    def _add_garch_state_feature(
+        self,
+        features: pd.DataFrame,
+        garch_model
+    ) -> pd.DataFrame:
+        returns = features[[f"r_t_{lag}" for lag in self.return_lags]].values
+        volatilities = garch_model.conditional_volatility
+        features["garch_volatility"] = volatilities
+
+        return features
+
     def get_feature_names(self) -> list:
         feature_names = []
         
@@ -143,3 +174,4 @@ class FeatureCreator:
         feature_names.extend([f"hl_{window}" for window in self.hl_windows])
         
         return feature_names
+    
