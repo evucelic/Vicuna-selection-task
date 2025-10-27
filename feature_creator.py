@@ -1,14 +1,5 @@
 import numpy as np
 import pandas as pd
-import pickle
-
-hmm_model = None
-with open("hmm_model.pkl", "rb") as f:
-    hmm_model = pickle.load(f)
-
-garc_model = None
-with open("garch_model.pkl", "rb") as f:
-    garch_model = pickle.load(f)
 
 
 # klasa koja radi isto što je rađeno u jupyter notebooku za kreiranje feature-a
