@@ -1,6 +1,6 @@
 # Komentar prije odgovora na pitanja
 
-Cilj ovoga zadatka bio mi je napraviti što više mogu s onime što mi je dano (OHLCTV podaci). Shvaćam da postoje puno različitih pristupa pricingu Bitcoina koji se temelje na drugim vanjskim podacima (blockchain podaci, podaci o cijenama dionica/zlata, makro podaci, cijene derivata itd.) no zbog jednostavnosti sam se ograničio na OHLCTV podatke. Glavna logika i razlog iza svega što sam radio nalazi se u jupyter notebooku `main.ipynb` dok se ista ta logika u obliku klase nalazi u `feature_creator.py` i `btc_predictor.py`. FastAPI server je jako jednostavan no radi svoj posao primanja parquet filea s OHLCTV podatcima. Na temelju tih podataka spremljeni "optimalni" XGBoost model predicta log povrate za frekvenciju od 12 sati za svaki red u podacima. Ako Vas zanima predviđanje za "sljedećih" 12 sati, pogledajte zadnju vrijednost u listi. Ako nešto ostane nedorečeno u kodu/ovom README dokumentu otvoren sam za dodatna pojašnjenja/pitanja.
+Cilj ovoga zadatka bio mi je napraviti što više mogu s onime što mi je dano (OHLCTV podaci). Shvaćam da postoje puno različitih pristupa pricingu Bitcoina koji se temelje na drugim vanjskim podacima (blockchain podaci, podaci o cijenama dionica/zlata, makro podaci, cijene derivata itd.) no zbog jednostavnosti sam se ograničio na OHLCTV podatke. Glavna logika i razlog iza svega što sam radio nalazi se u jupyter notebooku `main.ipynb` dok se ista ta logika u obliku klase nalazi u `feature_creator.py` i `btc_predictor.py`. FastAPI server je jako jednostavan no radi svoj posao primanja parquet filea s OHLCTV podatcima. Na temelju tih podataka spremljeni "optimalni" XGBoost model predicta log povrate za frekvenciju od 12 sati za svaki red u podacima. Ako Vas zanima predviđanje za "sljedećih" (od zadnjeg trenutka u podacima) 12 sati, pogledajte zadnju vrijednost u listi. Ako nešto ostane nedorečeno u kodu/ovom README dokumentu otvoren sam za dodatna pojašnjenja/pitanja.
 
 ## 1. Analiza i priprema
 
@@ -76,7 +76,7 @@ Overfit se gleda uspoređivajući testnu i trening grešku, ako je trening greš
 
 Specifično:
 - Train error (XGBoost) = 5.040014903840148e-05
-- Train error (Ridge) = (nije navedeno)
+- Train error (Ridge) = istog ranga kao XGBoost
 - Test error (Ridge) = 0.0009536094770558879
 - Test error (XGBoost) = 0.0008845079700930442
 
@@ -101,6 +101,7 @@ On-line predikcija bi se postigla periodičnim dodavanjem podataka u dataset i r
 **Docker:**
 
 docker build -t btc-predictor .
+
 docker run -p 8000:8000 btc-predictor
 
 
