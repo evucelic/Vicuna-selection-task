@@ -26,6 +26,45 @@ def predict_btc(file: UploadFile = File(...)):
         return {"prediction": prediction}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+    
+
+@app.get("/")
+def get_info():
+    return {
+        "api_name": "BTC 12-hour log return Predictor",
+        "description": "Api verzija algoritma iz notebooka za predikciju 12-satnog logaritamskog prinosa BTC-a koristeći XGBoost model.",
+        "endpoints": {
+            "/": {
+                "method": "GET",
+                "description": "Api informacije"
+            },
+            "/predict": {
+                "method": "POST",
+                "description": "Upload OHLCV parquet podatke i dobi natrag predikcije modela",
+                "content_type": "multipart/form-data",
+                "file_parameter": "file"
+            },
+            "/docs": {
+                "method": "GET",
+                "description": "Swagger dokumentacija preko koje se može testirati API"
+            }
+        },
+        "usage": {
+            "format": "Parquet datoteka",
+            "potrebne_kolone": ["Open", "High", "Low", "Close", "Volume", "Trades"],
+            "frekvencija": "Satna (preporučeno)",
+            "min_redova": "26+ za sve značajke"
+        },
+        "primjer_zahtjeva": 'curl -X POST "http://localhost:8000/predict" -F "file=@btc_data.parquet"',
+        "primjer_odgovora": {
+            "prediction": [0.0123, 0.0145, 0.0098]
+        },
+        "značajke": [
+            "Lagirani prinosi (1h, 6h, 24h)",
+            "Volume MA, OBV, SMA/EMA, MACD, RSI",
+            "GARCH volatilnost, HMM stanja"
+        ]
+    }
 
 
 if __name__ == "__main__":
