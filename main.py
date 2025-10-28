@@ -15,10 +15,24 @@ with open("hmm_model.pkl", "rb") as f:
 with open("garch_model.pkl", "rb") as f:
     garch_model = pickle.load(f)
 
+
+REQUIRED_COLUMNS = ['Open', 'High', 'Low', 'Close', 'Volume', 'Trades']
+
 @app.post("/predict")
 def predict_btc(file: UploadFile = File(...)):
+    if not str(file.filename).endswith(".parquet"):
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Invalid file format. Expected .parquet file, got {file.filename}"
+        )
     try:
         df = pd.read_parquet(file.file)
+        missing_columns = [col for col in REQUIRED_COLUMNS if col not in df.columns]
+        if missing_columns:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Missing required columns: {missing_columns}. Required: {REQUIRED_COLUMNS}"
+            )
         features = feature_creator.compute_features(df)
         features = feature_creator._add_garch_state_feature(features, garch_model)
         features = feature_creator._add_hmm_state_feature(features, hmm_model)
@@ -60,7 +74,7 @@ def get_info():
             "prediction": [0.0123, 0.0145, 0.0098]
         },
         "značajke": [
-            "Lagirani prinosi (1h, 6h, 24h)",
+            "Povrati s lagom (1h, 6h, 24h)",
             "Volume MA, OBV, SMA/EMA, MACD, RSI",
             "GARCH volatilnost, HMM stanja"
         ]
